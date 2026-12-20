@@ -11,6 +11,8 @@ are noise. The project has three parts:
 3. **The strategy**: a fair-value filter, a Bayesian flow forecast, inventory-aware quoting and
    cost-aware execution, all kept inside the risk limits.
 
+**Full write-up: [`report/report.pdf`](report/report.pdf)** (market model, strategy derivation, calibration, results and ablations).
+
 On 14 held-out sessions the strategy earns a **mean of 285k per session (positive in 14 of 14, mean/sd 2.36)**
 against three baseline dealers, with no risk-limit breaches. Without the flow forecast the same
 machinery loses 76k per session.
@@ -151,5 +153,6 @@ flowmm/
 scripts/               dataset, calibration, backtest, summary
 tests/                 exchange mechanics, generator, strategy
 results/               backtest outputs
+report/                LaTeX report, its figures and make_figures.py
 data/                  universe, calibration and the 20 sessions
 ```
