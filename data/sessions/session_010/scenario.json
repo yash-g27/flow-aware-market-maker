@@ -1,0 +1,28 @@
+{
+  "intervals": 200,
+  "scenario": {
+    "rfq_max": 320,
+    "gap_bps": 2.0,
+    "customers_see_events": true,
+    "limit_bps": [
+      1.5403423264650364,
+      31.053672932963735
+    ],
+    "impact_cap": [
+      0.004430616053009087,
+      0.013587017433389224
+    ],
+    "damping": 0.023571646973959554,
+    "half_life_sigma": 0.145910341654616,
+    "events": {
+      "per_intervals": 43,
+      "window": 10,
+      "mean_pct": [
+        0.5,
+        2.0
+      ]
+    }
+  },
+  "rfqs": 31696,
+  "events": 5
+}

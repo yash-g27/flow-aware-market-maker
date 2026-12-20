@@ -1,0 +1,22 @@
+{
+  "sessions": 20,
+  "intervals": 200,
+  "master_seed": 2026,
+  "preset": "base",
+  "customers": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C08",
+    "C09",
+    "C10",
+    "C11",
+    "C12"
+  ],
+  "horizon_intervals": 6,
+  "settle_delay_intervals": 1
+}
