@@ -35,8 +35,8 @@ DATA = ROOT / "data"
 RESULTS = ROOT / "results"
 SHOWCASE = 7
 
-BLUE, ORANGE, AQUA, GRAY = "#000000", "#8c8c8c", "#4d4d4d", "#bdbdbd"
-INK, INK2, GRID = "#000000", "#444444", "#e8e8e8"
+BLUE, ORANGE, AQUA, GRAY = "#3b6a9a", "#c47a5a", "#6f9a7e", "#b8bcc2"
+INK, INK2, GRID = "#1a1a1a", "#555555", "#e8e8e8"
 
 plt.rcParams.update({
     "font.family": "serif", "font.serif": ["TeX Gyre Termes", "Times New Roman", "DejaVu Serif"], "mathtext.fontset": "stix", "font.size": 8,
@@ -114,8 +114,8 @@ def customer_accuracy(cal):
     ax.grid(axis="y", visible=False)
     ax.grid(axis="x", visible=True)
     ax.set_xlabel("estimated accuracy")
-    ax.text(0.505, -1.0, "informed", color=INK, fontsize=7.5, va="center")
-    ax.text(0.495, -1.0, "contrarian", color=INK, fontsize=7.5, va="center", ha="right")
+    ax.text(0.505, -1.0, "informed", color=BLUE, fontsize=7.5, va="center")
+    ax.text(0.495, -1.0, "contrarian", color=ORANGE, fontsize=7.5, va="center", ha="right")
     ax.tick_params(axis="y", labelsize=7)
     save(fig, "customer_accuracy")
 
@@ -249,7 +249,7 @@ def forecast_calibration(universe, session, rec):
     fig, ax = plt.subplots(figsize=(3.35, 2.15))
     lim = max(abs(m) for m in mids) * 1.35
     ax.plot([-lim, lim], [-lim, lim], color=INK2, lw=0.6, ls=(0, (3, 3)))
-    ax.errorbar(mids, means, yerr=errs, fmt="o", color=BLUE, ms=4, lw=1, capsize=0)
+    ax.errorbar(mids, means, yerr=errs, fmt="o", color=BLUE, ms=4.5, lw=1, capsize=0, mec="white", mew=0.8)
     ax.set_xlim(-lim, lim)
     ax.set_ylim(-lim, lim)
     ax.set_xlabel("forecast move (bp)")
@@ -267,7 +267,7 @@ def session_pnl():
     x = np.arange(len(sessions))
     fig, ax = plt.subplots(figsize=(3.35, 2.15))
     ax.bar(x - 0.2, flow, 0.38, color=BLUE, label="flow-aware dealer")
-    ax.bar(x + 0.2, base, 0.38, color="white", edgecolor=INK2, hatch="////", lw=0.6, label="baseline 3 bp")
+    ax.bar(x + 0.2, base, 0.38, color=ORANGE, label="baseline 3 bp")
     ax.axhline(0, color=INK2, lw=0.6)
     ax.set_xticks(x, [str(s) for s in sessions], fontsize=7)
     ax.set_xlabel("held-out session")
@@ -291,7 +291,7 @@ def ablations():
 
     fig, ax = plt.subplots(figsize=(3.35, 2.15))
     names = [s[0] for s in stats]
-    colors = [BLUE if s[4] == "full" else GRAY for s in stats]
+    colors = [BLUE if s[4] == "full" else (ORANGE if s[1] < 0 else GRAY) for s in stats]
     ax.barh(names, [s[1] for s in stats], xerr=[s[2] for s in stats], color=colors, height=0.6,
             error_kw={"lw": 0.8, "ecolor": INK2})
     ax.axvline(0, color=INK2, lw=0.6)
