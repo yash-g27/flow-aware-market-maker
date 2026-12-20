@@ -1,227 +1,158 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[10pt,a4paper,twocolumn]{article}
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{lmodern}
-\usepackage[scaled=0.92]{helvet}
+\usepackage{mathptmx}
 \usepackage{microtype}
-\usepackage[margin=2.3cm,top=2.4cm,bottom=2.4cm]{geometry}
-\usepackage{amsmath,amssymb}
+\usepackage[margin=1.7cm,top=1.8cm,bottom=2.0cm,columnsep=0.6cm]{geometry}
+\usepackage{amsmath}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tabularx}
-\usepackage{array}
-\usepackage[table]{xcolor}
 \usepackage{caption}
 \usepackage{subcaption}
 \usepackage{enumitem}
 \usepackage{titlesec}
-\usepackage{fancyhdr}
-\usepackage[most]{tcolorbox}
 \usepackage{float}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usetikzlibrary{arrows.meta,positioning,calc}
 \usepackage[hidelinks]{hyperref}
 
-\definecolor{accent}{HTML}{257DE0}
-\definecolor{accentdark}{HTML}{1B5FAD}
-\definecolor{warm}{HTML}{F47230}
-\definecolor{ink}{HTML}{191919}
-\definecolor{ink2}{HTML}{666666}
-\definecolor{panel}{HTML}{F3F7FC}
-\definecolor{rule}{HTML}{D5DEE8}
+\hypersetup{pdftitle={Flow-Aware Market Making},pdfauthor={Yash Gajabe},pdfcreator={},pdfproducer={}}
 
-\hypersetup{pdftitle={Flow-Aware Market Making},pdfauthor={Yash Gajabe},pdfsubject={Quantitative trading research report},pdfcreator={},pdfproducer={}}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.0em}{0.4em}
+\titlespacing*{\subsection}{0pt}{0.7em}{0.3em}
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=4pt}
+\captionsetup[sub]{font=footnotesize}
+\setlist{itemsep=0.1em,topsep=0.2em,leftmargin=1.1em}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
 
-\titleformat{\section}{\sffamily\Large\bfseries\color{accentdark}}{\thesection}{0.8em}{}[\vspace{-0.4em}{\color{rule}\rule{\textwidth}{0.6pt}}]
-\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{\thesubsection}{0.7em}{}
-\titleformat{\paragraph}[runin]{\sffamily\bfseries\color{ink}}{}{}{}[.]
-\titlespacing*{\section}{0pt}{1.6em}{0.9em}
-\titlespacing*{\subsection}{0pt}{1.2em}{0.5em}
-
-\captionsetup{font=small,labelfont={bf,sf,color=accentdark},labelsep=period,margin=0.5cm}
-\setlist{itemsep=0.25em,topsep=0.4em}
-\setlength{\parskip}{0.45em}
-\setlength{\parindent}{0pt}
-\renewcommand{\arraystretch}{1.18}
-
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\sffamily\footnotesize\color{ink2}Flow-Aware Market Making}
-\fancyhead[R]{\sffamily\footnotesize\color{ink2}\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
-\renewcommand{\headrule}{{\color{rule}\hrule width\headwidth height\headrulewidth}}
-
-\newtcolorbox{keybox}[1][]{enhanced,colback=panel,colframe=accent,boxrule=0pt,leftrule=2.5pt,arc=0pt,
-  left=10pt,right=10pt,top=7pt,bottom=7pt,fonttitle=\sffamily\bfseries\color{accentdark},coltitle=accentdark,
-  attach title to upper={\par\smallskip},title=#1}
-
-\newcommand{\stat}[2]{\begin{minipage}[t]{0.23\textwidth}\centering{\sffamily\fontsize{20}{22}\selectfont\bfseries\color{accent}#1}\\[2pt]{\sffamily\footnotesize\color{ink2}#2}\end{minipage}}
+\title{\vspace{-1.2em}\textbf{Flow-Aware Market Making:}\\[0.15em]
+\large Pricing RFQs with an Order-Flow Forecast in a Simulated Multi-Dealer Market\vspace{-0.4em}}
+\author{Yash Gajabe}
+\date{December 2026\vspace{-1.2em}}
 
 \begin{document}
 
-% ------------------------------------------------------------------ title
-\begin{titlepage}
-\thispagestyle{empty}
-\vspace*{1.2cm}
-{\sffamily\color{accent}\large\bfseries QUANTITATIVE TRADING RESEARCH}\\[0.6cm]
-{\sffamily\fontsize{30}{36}\selectfont\bfseries\color{ink}Flow-Aware Market Making}\\[0.35cm]
-{\sffamily\Large\color{ink2}Pricing customer RFQs with a Bayesian order-flow forecast\\in a simulated multi-dealer market}\\[1.2cm]
-{\color{accent}\rule{\textwidth}{1.2pt}}\\[0.6cm]
-{\sffamily\large Yash Gajabe}\\[0.15cm]
-{\sffamily\color{ink2}December 2026}\\[1.4cm]
-
-\begin{keybox}[Abstract]
-This report presents a complete research stack for dealer-side market making: a synthetic market generator
-with formula-linked products, informed and contrarian customers and price events; a multi-dealer exchange
-simulator with liquidity impact, three tiers of risk limits and delayed settlement; and a trading strategy
-that turns customer RFQ flow into a price forecast. Each RFQ is treated as a vote weighted by its customer's
-estimated accuracy, and a closed-form two-outcome model converts the votes and the move already realised into
-an expected remaining move. Quotes and exchange orders are set around that forecast and kept inside every
-limit. On 14 held-out sessions the strategy earns a mean of 285k per session, is profitable in all 14, and
-never breaches a risk limit, while the same machinery without the forecast loses 76k per session.
-\end{keybox}
-
-\vspace{0.8cm}
+\twocolumn[
+\maketitle
 \begin{center}
-\stat{+285k}{mean PnL per session}\hfill
-\stat{14 / 14}{profitable held-out sessions}\hfill
-\stat{2.36}{mean / sd of session PnL}\hfill
-\stat{0}{risk-limit breaches}
+\begin{minipage}{0.86\textwidth}
+\small\textbf{Abstract.}\;
+A dealer answering requests for quote (RFQs) earns its spread from uninformed customers and gives it back to informed
+ones. This project studies a dealer that goes a step further and reads the informed flow as a price forecast. I build a
+synthetic market of 300 linked products with informed, contrarian and noise customers and announced price events; an
+exchange simulator with liquidity impact, decaying price pressure, three tiers of position limits and delayed
+settlement; and a strategy that combines a fair-value filter, an accuracy-weighted vote model of customer flow,
+inventory-aware quoting and impact-aware execution. Customer accuracies and the forecast horizon are estimated from
+training sessions. On 14 held-out sessions against three baseline dealers, the strategy makes 285k per session on
+average, is profitable in every session and never breaches a risk limit. With the forecast removed, the same system
+loses 76k per session.
+\end{minipage}
 \end{center}
-\vfill
-{\sffamily\footnotesize\color{ink2}Code, data and every figure in this report are reproducible from the accompanying repository
-(\texttt{scripts/} and \texttt{report/make\_figures.py}).}
-\end{titlepage}
+\vspace{0.8em}
+]
 
-\tableofcontents
-\newpage
-
-% ------------------------------------------------------------------ 1
 \section{Introduction}
 
-A dealer that answers requests for quote (RFQs) earns its spread from uninformed customers and loses it to
-informed ones. If every customer were uninformed, the best quote would be the fair price plus a margin. In
-practice some customers trade ahead of moves they anticipate, and others reliably trade the wrong way. A dealer
-that can tell them apart can do more than avoid adverse selection: it can read the informed flow as a signal,
-lean its quotes towards it, and trade the forecast on the exchange.
+When a customer asks for a quote, the dealer does not know why. Most customers trade for reasons unrelated to the next
+price move, and quoting them a small spread around the fair price is profitable. Some, however, trade ahead of moves
+they anticipate, and a dealer that fills them at the fair price loses on average. Others are reliably wrong. A dealer
+that can tell these groups apart is no longer only defending against adverse selection: the direction of informed and
+contrarian requests is itself information about where prices are going.
 
-This project builds and tests such a dealer. Because real dealer-to-client flow is not public, the work starts
-with a market generator whose structure is rich enough to make the problem hard:
-\begin{itemize}
-  \item 300 products, 250 of them weighted baskets of others, so one forecast must be consistent across
-        overlapping instruments;
-  \item twelve customers with hidden, different accuracies;
-  \item an exchange where trading moves prices, the impact decays at random rates, and every product and product
-        group has position limits enforced through penalties and a hard trading halt;
-  \item hidden settings (customer price tolerance, impact caps, damping) redrawn for every session, so that a
-        strategy cannot simply be tuned to one environment.
-\end{itemize}
+Real dealer-to-client flow is not public, so the study is built on a simulator whose structure makes the problem hard
+in the ways that matter. There are 300 products, of which 250 are weighted baskets of others, so a forecast has to be
+consistent across overlapping instruments. Twelve customers have different hidden accuracies. Trading on the exchange
+moves prices, the impact decays at random rates, and every product and product group carries position limits enforced
+by penalties and, eventually, a trading halt. The customers' price tolerance, impact caps and several other settings
+are redrawn for every session, so a strategy cannot simply be fitted to one environment.
 
-The contributions are: (i) the generator and an exchange simulator with a small dealer interface, (ii) a
-strategy built from a fair-value filter, an order-flow forecast, inventory-aware quoting and impact-aware
-execution, (iii) an offline calibration step that learns customer accuracies and the forecast horizon from
-data, and (iv) an out-of-sample evaluation with ablations that attribute the performance to its parts.
+The rest of the report describes the market (Section~\ref{sec:market}), the strategy (Section~\ref{sec:strategy}), how
+its inputs are calibrated (Section~\ref{sec:cal}), and an out-of-sample evaluation with ablations
+(Sections~\ref{sec:results}--\ref{sec:ablation}).
 
-% ------------------------------------------------------------------ 2
-\section{The simulated market}
+\section{The simulated market}\label{sec:market}
 
 \subsection{Products and prices}
 
-The universe has 50 \emph{independent} products and 250 \emph{formula} products. Each independent product
-follows a geometric random walk with its own per-interval volatility $v_b \in [0.6\%, 1.5\%]$, sampled ten times
-per interval:
+Fifty \emph{independent} products follow geometric random walks with per-interval volatility $v_b$ between 0.6\% and
+1.5\%, sampled ten times per interval:
 \begin{equation}
-  B_{t+1} = B_t \exp\!\left(\sigma_b z_t - \tfrac12 \sigma_b^2\right), \qquad \sigma_b = v_b/\sqrt{10},\quad z_t \sim \mathcal N(0,1).
+  B_{t+1} = B_t \exp\!\big(\sigma_b z_t - \tfrac12\sigma_b^2\big), \quad \sigma_b = v_b/\sqrt{10}.
 \end{equation}
-A formula product is a weighted sum of earlier products, so its value expands to a fixed linear combination of
-the independent ones, $F_j = \sum_b E_{jb} B_b$. It trades around that value with a mean-reverting AR(1)
-premium of about 2 bp, $P_j = F_j + g_j$, $g_{j,t+1} = \phi\, g_{j,t} + \varepsilon$ with $\phi = 2^{-1/10}$
-(a half-life of one interval), and settles exactly on its formula. Figure~\ref{fig:paths} shows a session.
+The 250 \emph{formula} products are weighted sums of earlier products, so each one expands to a fixed combination of the
+independent prices, $F_j = \sum_b E_{jb}B_b$. A formula product trades at $P_j = F_j + g_j$, where $g_j$ is an AR(1)
+premium of about 2\,bp with a half-life of one interval, and settles exactly on $F_j$. About once every 43 intervals a
+random independent product receives a permanent jump of 0.5--2\%. The ten-interval window in which the jump will land is
+announced in advance; its timing, sign and size are not. Figure~\ref{fig:paths} shows one session.
 
-\begin{figure}[htbp]
+\begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/price_paths.pdf}
-  \caption{Fair prices in one session, rebased to 100. A formula product moves with the independent products
-  it is built on. The dashed line marks a price event: a permanent jump on one independent product that every
-  basket containing it inherits.}
+  \caption{Fair prices in one session, rebased to 100. The formula product (dashed) is built on the independent products
+  shown. The vertical line marks a price event, a permanent jump that every basket containing the product inherits.}
   \label{fig:paths}
-\end{figure}
-
-\paragraph{Price events} About one event per 43 intervals hits a random independent product with a permanent
-jump of $\pm 0.5$--$2\%$. The ten-interval window in which it will land is announced; its timing, direction
-and size (log-normal around the announced mean) are not.
+\end{figure*}
 
 \subsection{Customers}
 
-Every interval brings between 0 and 320 RFQs, each for 2, 4 or 10 units of one product, all-or-nothing. Each of
-the twelve customers has a hidden accuracy $x_c$: the probability that its side agrees with the direction of the
-product's fair value over the next six intervals. Three customers are informed ($x \approx 0.55$), three are
-contrarian ($x \approx 0.44$) and six are noise ($x = 0.5$). Customers learn about a price event only after it
-lands. An RFQ is filled by the dealer with the best quote within the customer's hidden tolerance, a random
-1--40 bp of the impact-free fair price.
+Each interval brings between 0 and 320 RFQs for 2, 4 or 10 units, filled all-or-nothing. Every customer $c$ has a hidden
+accuracy $x_c$, the probability that its side matches the direction of the product's fair value six intervals later.
+Three customers are informed ($x\approx0.55$), three are contrarian ($x\approx0.44$) and six are noise ($x=0.5$).
+Customers only know about price events that have already happened. An RFQ goes to the best quote that lies within the
+customer's hidden tolerance, a random 1--40\,bp around the impact-free fair price; ties are broken at random.
 
 \subsection{Exchange, limits and settlement}
 
-\paragraph{Walking the book} An exchange order of $n$ lots at price $P$ fills lot $i$ at $P e^{\pm i/k}$ and
-moves the price to $P e^{\pm n/k}$, where $k$ is the product's liquidity (2{,}800--21{,}000). Outstanding
-impact is capped per product, and each trade's impact decays with its own random half-life (mean 8--34 s).
-An independent product's impact reaches the baskets built on it only in a small damped share. Splitting an
-order at one instant saves nothing; splitting it over time does, because earlier impact decays first
-(Figure~\ref{fig:impact}). Fees are 2.5 bp of notional.
+An exchange order of $n$ lots at price $P$ fills lot $i$ at $Pe^{\pm i/k}$ and leaves the price at $Pe^{\pm n/k}$, where
+the liquidity $k$ ranges from 2{,}800 to 21{,}000. Outstanding impact is capped per product and each trade's impact decays
+with its own random half-life, averaging 8--34\,s. Impact on an independent product reaches the baskets built on it only
+in a small damped share. Splitting an order at a single instant saves nothing, but splitting it over time does, because
+earlier impact has decayed by the time the next slice trades (Figure~\ref{fig:impact}). Fees are 2.5\,bp of notional.
 
-\paragraph{Limits} Each product and each of 50 product groups (weighted sums of positions) has three tiers: an
-\emph{interval} limit checked after every auction, a \emph{session} limit checked at settlement, and a
-\emph{max-risk} limit checked after every fill. Excess units are charged at 1\% of the product price per unit
-(5\% for max-risk), and more than ten max-risk breaches halt the dealer for the rest of the session.
+Each product and each of 50 product groups (weighted sums of positions) has three limits: an interval limit checked
+after every auction, a session limit checked at settlement, and a max-risk limit checked after every fill. Units beyond
+a limit are charged 1\% of the product's price (5\% for max-risk), and more than ten max-risk breaches halt the dealer
+for the rest of the session. Positions are settled at fair value one interval after the close, without any dealer's
+impact, so nobody can settle at a price they pushed. The customer tolerance range, impact caps, impact damping,
+half-life dispersion and the event rule are drawn separately for every session.
 
-\paragraph{Settlement} Positions are valued at the fair price one interval after the close, without any dealer's
-impact, so no dealer can settle at a price it pushed.
-
-\begin{figure}[htbp]
+\begin{figure}[t]
   \centering
-  \begin{subfigure}{0.49\textwidth}\centering
-    \includegraphics[width=\linewidth]{figures/impact_profile.pdf}
-    \caption{Screen price after buying 40 lots at once or in four slices.}\label{fig:impact}
-  \end{subfigure}\hfill
-  \begin{subfigure}{0.49\textwidth}\centering
-    \includegraphics[width=\linewidth]{figures/customer_accuracy.pdf}
-    \caption{Customer accuracies estimated from the training sessions.}\label{fig:accuracy}
-  \end{subfigure}
-  \caption{Two sources of cost and edge. Left: trading moves the screen, and the move decays. Right: some
-  customers' sides predict the coming move, others predict it the wrong way round.}
+  \includegraphics[width=\columnwidth]{figures/impact_profile.pdf}
+  \caption{Screen price after buying 40 lots at once (solid) or in four slices five seconds apart (dashed). Slicing
+  lowers the cost of walking the book because earlier impact decays in between.}
+  \label{fig:impact}
 \end{figure}
 
-\paragraph{Hidden per-session settings} Customer tolerance range, impact caps, impact damping, the spread of
-impact half-lives and the event rule are drawn afresh for each session. A strategy is therefore evaluated
-across a distribution of environments, not fitted to a single one.
+\section{Strategy}\label{sec:strategy}
 
-% ------------------------------------------------------------------ 3
-\newpage
-\section{Strategy}
+At every price update the strategy estimates fair value from the screen, updates its forecast from customer flow,
+prices the open RFQs and decides what to trade on the exchange. One risk book constrains both quotes and orders
+(Figure~\ref{fig:arch}).
 
-Figure~\ref{fig:arch} shows the strategy's structure. Every price update runs the same pipeline: estimate fair
-value from the screen, update the flow forecast, price the open RFQs, and trade on the exchange, all subject to
-one risk book.
-
-\begin{figure}[htbp]
+\begin{figure*}[t]
 \centering
 \begin{tikzpicture}[
-  box/.style={draw=accent,fill=panel,rounded corners=2pt,minimum height=1.15cm,text width=2.45cm,align=center,font=\sffamily\small},
-  io/.style={draw=ink2,fill=white,rounded corners=2pt,minimum height=0.95cm,text width=1.9cm,align=center,font=\sffamily\small},
-  side/.style={draw=accent,fill=white,rounded corners=2pt,minimum height=1.0cm,text width=2.45cm,align=center,font=\sffamily\small},
-  arr/.style={-{Stealth[length=2.2mm]},draw=ink2,line width=0.7pt}]
-  \node[io]   (screen) at (0, 1.1)   {Screen prices};
-  \node[io]   (rfq)    at (0,-1.1)   {Customer RFQs};
-  \node[box]  (fv)     at (3.3, 1.1) {\textbf{Fair value}\\[-1pt]\footnotesize LS projection,\\[-2pt] impact \& premium};
-  \node[box]  (sig)    at (3.3,-1.1) {\textbf{Flow signal}\\[-1pt]\footnotesize accuracy-weighted\\[-2pt] votes};
-  \node[box]  (val)    at (6.7, 0)   {\textbf{Forecast value}\\[-1pt]\footnotesize $V = S\,e^{\hat\mu}$};
-  \node[box]  (quote)  at (10.1, 1.1){\textbf{Quoter}\\[-1pt]\footnotesize class \& inventory\\[-2pt] skew};
-  \node[box]  (exec)   at (10.1,-1.1){\textbf{Executor}\\[-1pt]\footnotesize impact-optimal\\[-2pt] size};
-  \node[side] (cal)    at (3.3,-3.2) {\textbf{Calibration}\\[-1pt]\footnotesize offline: vols,\\[-2pt] accuracies, horizon};
-  \node[side] (risk)   at (10.1,-3.2){\textbf{Risk book}\\[-1pt]\footnotesize product, group\\[-2pt] \& max-risk limits};
-  \node[font=\sffamily\scriptsize\color{ink2},anchor=west] at (11.45,1.1) {quotes};
-  \node[font=\sffamily\scriptsize\color{ink2},anchor=west] at (11.45,-1.1) {orders};
+  box/.style={draw,thick,minimum height=1.0cm,text width=2.9cm,align=center,font=\small},
+  io/.style={draw,minimum height=0.9cm,text width=1.9cm,align=center,font=\small},
+  arr/.style={-{Stealth[length=2mm]},line width=0.6pt}]
+  \node[io]  (screen) at (0, 0.95)   {Screen prices};
+  \node[io]  (rfq)    at (0,-0.95)   {Customer RFQs};
+  \node[box] (fv)     at (3.5, 0.95) {Fair-value filter\\[-1pt]\footnotesize impact \& premium};
+  \node[box] (sig)    at (3.5,-0.95) {Flow forecast\\[-1pt]\footnotesize weighted votes};
+  \node[box] (val)    at (7.3, 0)    {Forecast value\\[-1pt]\footnotesize $V=S\,e^{\hat\mu}$};
+  \node[box] (quote)  at (11.1, 0.95){Quoting\\[-1pt]\footnotesize class \& inventory skew};
+  \node[box] (exec)   at (11.1,-0.95){Execution\\[-1pt]\footnotesize impact-optimal size};
+  \node[box,dashed] (cal) at (7.3,-2.35) {Calibration (offline)\\[-1pt]\footnotesize volatilities, accuracies,\\[-2pt]\footnotesize horizon};
+  \node[box] (risk)   at (14.9, 0)   {Risk book\\[-1pt]\footnotesize product, group\\[-2pt]\footnotesize \& max-risk limits};
   \draw[arr] (screen) -- (fv);
   \draw[arr] (rfq) -- (sig);
   \draw[arr] (fv) -- (sig);
@@ -229,275 +160,233 @@ one risk book.
   \draw[arr] (sig.east) -- (val.south west);
   \draw[arr] (val.north east) -- (quote.west);
   \draw[arr] (val.south east) -- (exec.west);
-  \draw[arr] (cal) -- (sig);
-  \draw[arr] (risk) -- (exec);
-  \draw[arr] (risk.west) -| (8.35,0) |- (quote.south west);
+  \draw[arr] (cal.west) -| (sig.south);
+  \draw[arr] (risk.north) |- (quote.east);
+  \draw[arr] (risk.south) |- (exec.east);
 \end{tikzpicture}
-\caption{Strategy pipeline. Offline calibration supplies the flow model's parameters; at run time every quote
-and order passes through the risk book.}
+\caption{Structure of the strategy. Calibration runs offline on training sessions; every quote and order is checked
+against the risk book.}
 \label{fig:arch}
-\end{figure}
+\end{figure*}
 
 \subsection{Fair value from an impacted screen}
 
-The screen price of product $j$ is modelled as
+The screen price is modelled as $P_j = S_j e^{I_j+G_j}$ with $S = E\hat B$, where $\hat B$ estimates the independent
+prices, $I$ is dealer impact and $G$ the formula premium. Each update decays $I$ by the product's impact half-life and $G$
+by its AR coefficient, then corrects $\hat B$ with a weighted least-squares projection of the clipped screen error,
 \begin{equation}
-  P_j = S_j\, e^{\,I_j + G_j}, \qquad S = E\,\hat B,
+  \hat B \leftarrow \hat B + (A^\top A)^{-1}A^\top W\big(Pe^{-I-G}-S\big),
 \end{equation}
-where $\hat B$ is the estimate of the independent prices, $I$ is decaying dealer impact and $G$ the formula
-premium. On each update, $I$ and $G$ are decayed (by each product's impact half-life and by $\phi$), the screen
-error $P e^{-I-G} - S$ is clipped and projected back onto $\hat B$ by weighted least squares,
+with $W=\mathrm{diag}(1/S)$ and $A=WE$. The log residual left over is assigned to impact with gain 0.3 and to the
+premium with gain 0.05. Because 300 prices inform 50 unknowns, impact or premium on any single product barely moves
+the estimate.
+
+\subsection{Order-flow forecast}
+
+Each RFQ is a vote for its product's direction worth $w_c=\log\frac{x_c}{1-x_c}$: positive for informed customers,
+negative for contrarians and zero for noise. Products whose exposures are multiples of each other share one count. The
+votes from each interval are kept for the horizon $H$ in a ring of slots. For a slot with net log-odds $o$, assume the
+coming move is $\pm m$ with probabilities set by $o$, and let $z$ be the move already realised since the votes arrived,
+in standard deviations of what remains. Conditioning the two outcomes on $z$ gives an expected remaining move
+proportional to
 \begin{equation}
-  \hat B \leftarrow \hat B + (A^\top A)^{-1} A^\top W\,(P e^{-I-G} - S), \qquad A = W E,\ W = \operatorname{diag}(1/S),
-\end{equation}
-and the remaining log residual is split between impact (gain 0.3) and premium (gain 0.05). With 300 prices and
-50 unknowns, the projection averages out individual products' impact and premiums.
-
-\subsection{The order-flow forecast}
-
-Each RFQ is a vote for the direction of its product, weighted by the log-odds of its customer's accuracy,
-$w_c = \log\frac{x_c}{1-x_c}$: positive for informed customers, negative for contrarians, zero for noise.
-Products whose exposures are multiples of each other share a vote count. Votes are kept in a ring of
-$H$ slots, one per interval of the forecast horizon.
-
-For one slot with net vote log-odds $o$, suppose the coming move is $\pm m$ with probabilities set by the
-votes, and let $z$ be the move already realised since the votes arrived, in units of the remaining standard
-deviation. Conditioning the two outcomes on $z$ under a Gaussian likelihood gives the expected remaining move
-\begin{equation}
-  \mathbb E[\Delta \mid o, z] \;\propto\; \frac{c\,\tanh(o/2)\, e^{-z^2/2}}{1 + \tanh(o/2)\tanh(c z)}, \qquad c = \sqrt{2/\pi}.
+  \frac{c\tanh(o/2)\,e^{-z^2/2}}{1+\tanh(o/2)\tanh(cz)}, \qquad c=\sqrt{2/\pi}.
   \label{eq:signal}
 \end{equation}
-The forecast is largest when the votes are fresh and the price has not yet moved, and it fades as the move is
-realised or the horizon runs out. Slot forecasts are scaled by the time left, summed, mapped from vote classes
-onto the independent products through their variance loadings, and from there onto every product,
-$\hat\mu = \lambda\, \text{shares}\cdot(\ldots)$ with a shrinkage $\lambda = 0.8$. The forecast value is
-$V = S\,e^{\hat\mu}$.
+The expression is largest when the votes are fresh and the price has not yet reacted, and it fades as the move is
+realised. Slot forecasts are scaled by the time remaining, summed, mapped onto the independent products through their
+variance loadings and from there onto every product. Multiplied by a shrinkage of 0.8, this gives the forecast log
+move $\hat\mu$ and the value $V=Se^{\hat\mu}$ used everywhere else.
 
-\paragraph{Trust filter} When a slot's horizon has passed, its votes are scored against the realised move and
-the log-likelihood ratio is accumulated for informed and contrarian customers separately. A class whose
-evidence turns against its calibrated accuracy is faded out through a logistic weight. This protects the
-strategy if customer behaviour changes.
+When a slot's horizon expires, its votes are scored against what actually happened, and the evidence is accumulated
+separately for informed and contrarian customers. A class that stops performing as calibrated is faded out through a
+logistic weight.
 
 \subsection{Quoting}
 
-An RFQ is quoted at $V(1+e)$ when the customer buys and at $V(1-e)$ when it sells. The edge $e$ depends on the
-customer's class and on how much of the fill would reduce the current position (Table~\ref{tab:params}): fills
-that reduce inventory are priced more aggressively. A fixed concession of \$3 per ticket, capped at 25 bp,
-buys order count where it is cheapest, on small tickets. An RFQ is left unquoted if the fill, together with
-every other open quote that might fill in the same auction, could push a product or group past its limit.
+A customer buy is quoted at $V(1+e)$ and a customer sell at $V(1-e)$. The edge $e$ depends on the customer's class and
+on how much of the fill would reduce the current position, with fills that reduce inventory priced more keenly
+(Table~\ref{tab:params}). A concession of \$3 per ticket, capped at 25\,bp, makes small tickets cheaper to win. An RFQ
+is not quoted if its fill, together with every other open quote that could fill in the same auction, might take a
+product or group past its limit.
 
-\subsection{Execution}
+\subsection{Execution and risk}
 
-If any product or group is beyond its limit, the executor repairs that first. Otherwise, with edge
-$\delta_j = |\log(V_j/P_j)|$ and cost $\kappa_j$ (fee plus a 4--5 bp margin), buying $n$ lots earns approximately
-$P n (\delta - \kappa) - P n^2/(2k)$ after walking the book, which is maximised at
+Breaches are repaired first. Otherwise, with edge $\delta=|\log(V/P)|$ and cost $\kappa$ (fee plus a 4--5\,bp margin),
+buying $n$ lots earns roughly $Pn(\delta-\kappa)-Pn^2/2k$ after walking the book, which is maximised at
 \begin{equation}
-  n^\star = \big\lfloor k\,(\delta_j - \kappa_j) \big\rfloor .
+  n^\star=\lfloor k(\delta-\kappa)\rfloor.
 \end{equation}
-Candidates are ranked by expected profit and sized down to the room left under product, group and max-risk
-limits. Every order carries a limit price at the forecast value less fees and a 1.5 bp buffer, so a screen
-that has already moved past the value is never chased. The batch at the start of each interval, when fresh
-votes arrive, trades 1.5$\times$ larger and gives position-reducing orders 5 bp of extra room.
+Candidates are ranked by expected profit and cut to the room left under product, group and max-risk limits. Each order
+carries a limit price at the forecast value less fees and a 1.5\,bp buffer, so the strategy never chases a screen that
+has already moved past its value. At the start of each interval, when new votes arrive, orders are 1.5 times larger and
+position-reducing trades get 5\,bp of extra room.
 
-\subsection{Risk}
+Risk is tracked as an envelope: current positions plus everything that might still fill. Quotes and orders are only
+sent while the whole envelope stays inside the interval limits (session limits in the final two intervals), held to
+95\% of max-risk, and a last filter keeps the worst case 6\% inside max-risk.
 
-Risk is tracked as an envelope: current positions plus everything that might still fill (open quotes from
-this and the previous auction, and orders just sent). Quotes and orders are admitted only while the whole
-envelope stays inside the interval limits, or the session limits in the last two intervals, kept within 95\%
-of max-risk. A final filter trims every order so the worst case stays 6\% inside max-risk, which is why the
-strategy records no breaches.
+\section{Calibration}\label{sec:cal}
 
-% ------------------------------------------------------------------ 4
-\section{Calibration}
+Three inputs are learned from training sessions only. Per-update volatilities come from realised returns. Each
+customer's accuracy is the share of its RFQs whose side matched the subsequent fair move; with about 15{,}000 RFQs per
+customer the standard error is 0.4 percentage points, and estimates within three standard errors of 0.5 are set to 0.5
+so that noise traders carry no weight (Figure~\ref{fig:accuracy}). The horizon is the look-ahead at which the estimated
+accuracies give the largest log-likelihood gain over a coin flip. Figure~\ref{fig:horizon} shows a clear peak at six
+intervals, the generator's true horizon, recovered without any prior knowledge of it.
 
-The strategy learns three things from training sessions only.
-
-\paragraph{Volatilities} The per-update log volatility of each independent product, from realised returns.
-
-\paragraph{Customer accuracies} The share of each customer's RFQs whose side agrees with the subsequent fair move.
-With about 15{,}000 RFQs per customer, the standard error is 0.4 percentage points. Estimates within three
-standard errors of 0.5 are set to exactly 0.5, so noise traders receive no vote
-(Figure~\ref{fig:accuracy}).
-
-\paragraph{Horizon} For each candidate horizon $h$, the total log-likelihood gain of the estimated accuracies over a
-coin flip is computed; the maximiser is the horizon. Figure~\ref{fig:horizon} shows a sharp peak at six
-intervals, the true horizon of the generator. The calibration recovers it with no prior knowledge.
-
-\begin{figure}[htbp]
+\begin{figure}[t]
   \centering
-  \begin{subfigure}{0.49\textwidth}\centering
-    \includegraphics[width=\linewidth]{figures/horizon_information.pdf}
-    \caption{Information in customer flow by look-ahead.}\label{fig:horizon}
-  \end{subfigure}\hfill
-  \begin{subfigure}{0.49\textwidth}\centering
-    \includegraphics[width=\linewidth]{figures/forecast_calibration.pdf}
-    \caption{Forecast against realised move (deciles, $\pm$1 s.e.).}\label{fig:fcal}
-  \end{subfigure}
-  \caption{The flow signal. Left: customer flow is most informative about the move six intervals ahead.
-  Right: out of sample, binned forecasts line up with the moves that follow.}
+  \includegraphics[width=\columnwidth]{figures/customer_accuracy.pdf}
+  \caption{Customer accuracies estimated from sessions 1--6. Black: informed; grey: contrarian. Noise traders are set
+  to exactly 0.5.}
+  \label{fig:accuracy}
 \end{figure}
 
-% ------------------------------------------------------------------ 5
-\section{Experimental setup}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/horizon_information.pdf}
+  \caption{Log-likelihood gain of the customer accuracies over a coin flip, by look-ahead. Flow is most informative
+  about the move six intervals ahead.}
+  \label{fig:horizon}
+\end{figure}
 
-\begin{itemize}
-  \item \textbf{Data.} 20 sessions of 200 intervals (2{,}000 price updates and about 32{,}000 RFQs each). Sessions
-        1--6 are used only for calibration; sessions 7--20 only for testing.
-  \item \textbf{Competition.} In every session the strategy competes for the same RFQs with three baseline dealers
-        that quote the screen price $\pm 3$, 6 and 12 bp and work their inventory off gradually.
-  \item \textbf{Metrics.} Settled PnL per session (cash plus positions at settlement prices, net of fees and
-        penalties), customer fills and notional, and risk-limit breaches.
-  \item \textbf{Ablations.} Each component is switched off in turn, with everything else fixed.
-\end{itemize}
+\section{Results}\label{sec:results}
 
-% ------------------------------------------------------------------ 6
-\section{Results}
+The dataset has 20 sessions of 200 intervals, each with 2{,}000 price updates and about 32{,}000 RFQs. Sessions 1--6
+are used only for calibration and sessions 7--20 only for testing. In every test session the strategy competes for the
+same RFQs with three baseline dealers that quote the screen price plus 3, 6 or 12\,bp and gradually work off their
+inventory. PnL is settled: cash plus positions at settlement prices, net of fees and penalties.
 
-\begin{table}[htbp]
+\begin{table}[t]
 \centering
 \small
-\begin{tabular}{lrrcrrr}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrcrr}
 \toprule
-\textbf{Dealer} & \textbf{Mean PnL} & \textbf{SD} & \textbf{Profitable} & \textbf{Fills} & \textbf{Notional} & \textbf{Penalties} \\
+Dealer & Mean PnL & SD & Positive & Fills & Notional \\
 \midrule
-\rowcolor{panel}\textbf{Flow-aware dealer} & \textbf{285{,}163} & 120{,}975 & \textbf{14 / 14} & 11{,}462 & 31.9M & 0 \\
-Baseline 3 bp & $-$19{,}582 & 3{,}910 & 0 / 14 & 11{,}641 & 43.4M & 531 \\
-Baseline 6 bp & $-$1 & 3 & 5 / 14 & 55 & 0.0M & 0 \\
-Baseline 12 bp & 0 & 0 & 0 / 14 & 0 & 0.0M & 0 \\
+\textbf{Flow-aware} & \textbf{285{,}163} & 120{,}975 & \textbf{14/14} & 11{,}462 & 31.9M \\
+Baseline 3\,bp & $-$19{,}582 & 3{,}910 & 0/14 & 11{,}641 & 43.4M \\
+Baseline 6\,bp & $-$1 & 3 & 5/14 & 55 & 0.0M \\
+Baseline 12\,bp & 0 & 0 & 0/14 & 0 & 0.0M \\
 \bottomrule
 \end{tabular}
-\caption{Held-out performance per session (means over 14 sessions).}
+\caption{Results on the 14 held-out sessions (per-session means).}
 \label{tab:main}
 \end{table}
 
-The strategy is profitable in every held-out session (Table~\ref{tab:main}, Figure~\ref{fig:sessions}). The
-tightest baseline fills about as many RFQs but loses money in every session: it prices off the screen, so it
-is picked off by the informed customers. The strategy wins a similar number of fills, but on the right side
-of the flow. The wider baselines are priced out almost entirely.
+The strategy is profitable in all 14 sessions (Table~\ref{tab:main}, Figures~\ref{fig:sessions} and~\ref{fig:equity}), with a ratio of mean
+to standard deviation of 2.36 and no limit breaches. The tightest baseline fills about as many RFQs but loses money in
+every session: it prices off the screen, so the informed customers pick it off. The strategy wins a similar number of
+fills, but on the right side of the flow. The wider baselines are priced out almost entirely.
 
-\begin{figure}[htbp]
+\begin{figure}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/session_pnl.pdf}
-  \caption{Settled PnL per held-out session for the strategy and the tightest baseline.}
+  \includegraphics[width=\columnwidth]{figures/session_pnl.pdf}
+  \caption{Settled PnL per held-out session, in thousands. Solid: flow-aware dealer; hatched: 3\,bp baseline.}
   \label{fig:sessions}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/equity_curve.pdf}
-  \caption{PnL through one session, marked to fair value at every auction. The strategy's PnL accumulates steadily
-  rather than in a few large trades.}
+  \includegraphics[width=\columnwidth]{figures/equity_curve.pdf}
+  \caption{PnL through session 7, marked to fair value after every auction. It accumulates steadily rather than from
+  a few large trades.}
   \label{fig:equity}
 \end{figure}
 
-Figure~\ref{fig:fcal} tests the forecast directly. Every update's forecasts are binned into deciles and
-compared with the fair move over the next three intervals. The points lie close to the diagonal across the
-whole range, so the forecast is not only correlated with the outcome but approximately unbiased in size. That
-is what allows quotes and orders to be priced off it.
+Figure~\ref{fig:fcal} checks the forecast directly. Forecasts from every update are grouped into deciles and compared
+with the fair move over the next three intervals. The points lie close to the diagonal across the whole range, so the
+forecast is not only correlated with the outcome but roughly the right size, which is what allows prices and order
+sizes to be set from it.
 
-% ------------------------------------------------------------------ 7
-\section{Ablations}
-
-\begin{figure}[htbp]
+\begin{figure}[t]
   \centering
-  \begin{subfigure}{0.49\textwidth}\centering
-    \includegraphics[width=\linewidth]{figures/ablation_pnl.pdf}
-    \caption{Mean PnL per session ($\pm$1 s.e.).}
-  \end{subfigure}\hfill
-  \begin{subfigure}{0.49\textwidth}\centering
-    \includegraphics[width=\linewidth]{figures/ablation_fills.pdf}
-    \caption{Customer fills per session.}
-  \end{subfigure}
-  \caption{Ablations on the 14 held-out sessions. Each variant switches off one component.}
-  \label{fig:ablation}
+  \includegraphics[width=\columnwidth]{figures/forecast_calibration.pdf}
+  \caption{Forecast against the realised fair move over the next three intervals, by decile ($\pm1$ s.e.). Dashed:
+  forecast equals outcome.}
+  \label{fig:fcal}
 \end{figure}
 
-\begin{table}[htbp]
+\section{Ablations}\label{sec:ablation}
+
+Each component was switched off in turn, with everything else unchanged (Table~\ref{tab:ablation},
+Figure~\ref{fig:ablation}).
+
+\begin{table}[t]
 \centering
 \small
-\begin{tabular}{lrrrr}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
 \toprule
-\textbf{Variant} & \textbf{Mean PnL} & \textbf{Mean / SD} & \textbf{Fills} & \textbf{Notional} \\
+Variant & Mean PnL & Mean/SD & Fills \\
 \midrule
-\rowcolor{panel}Full strategy & 285{,}163 & 2.36 & 11{,}462 & 31.9M \\
-No flow forecast ($\lambda = 0$) & $-$75{,}989 & $-$3.66 & 27{,}482 & 102.4M \\
-No trust filter & 286{,}441 & 2.35 & 11{,}459 & 31.8M \\
-Flat quote edges & 292{,}278 & 2.42 & 10{,}811 & 28.3M \\
-No per-ticket concession & 303{,}396 & 2.50 & 7{,}010 & 26.0M \\
-No interval-start batch & 262{,}226 & 2.23 & 12{,}804 & 40.4M \\
+Full strategy & 285{,}163 & 2.36 & 11{,}462 \\
+No flow forecast & $-$75{,}989 & $-$3.66 & 27{,}482 \\
+No trust filter & 286{,}441 & 2.35 & 11{,}459 \\
+Flat quote edges & 292{,}278 & 2.42 & 10{,}811 \\
+No ticket concession & 303{,}396 & 2.50 & 7{,}010 \\
+No interval-start batch & 262{,}226 & 2.23 & 12{,}804 \\
 \bottomrule
 \end{tabular}
-\caption{Ablation results.}
+\caption{Ablations on the held-out sessions.}
 \label{tab:ablation}
 \end{table}
 
-\begin{keybox}[What the ablations show]
-\begin{itemize}[leftmargin=1.2em]
-  \item \textbf{The flow forecast is the edge.} Without it the dealer still wins many RFQs (2.4$\times$ as many),
-        but loses money in every session: it becomes the dealer that informed customers trade against.
-  \item \textbf{The interval-start batch adds about 9\% of PnL} by trading fresh votes before the market absorbs them.
-  \item \textbf{Quote skews and the per-ticket concession trade PnL for volume.} Together they give up about 6\% of
-        PnL for 64\% more fills. That is worth it when fill count matters as well as PnL; for a pure-PnL
-        objective they can be switched off.
-  \item \textbf{The trust filter is insurance.} Customers in this dataset never change behaviour, so it costs and
-        adds nothing here; it matters when a customer class stops behaving as calibrated.
-\end{itemize}
-\end{keybox}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/ablation_pnl.pdf}\\[3pt]
+  \includegraphics[width=\columnwidth]{figures/ablation_fills.pdf}
+  \caption{Ablations: mean PnL per session ($\pm1$ s.e.) and customer fills per session, in thousands.}
+  \label{fig:ablation}
+\end{figure}
 
-% ------------------------------------------------------------------ 8
-\section{Limitations and further work}
+The forecast is where the money comes from. Without it, the dealer wins 2.4 times as many RFQs and loses money in every
+session, because it becomes the counterparty the informed customers want. The interval-start batch adds about 9\% of
+PnL by acting on fresh votes before the market absorbs them. The quote skews and the per-ticket concession work the
+other way: together they give up about 6\% of PnL in exchange for 64\% more fills. That is a good trade when fill count
+matters as well as profit, and a bad one when only PnL counts, in which case both can be switched off. The trust filter
+changes nothing here because the simulated customers never change their behaviour; it is there for the case where they
+do.
 
-\begin{itemize}
-  \item \textbf{Simulated flow.} Customer accuracy is stationary and the horizon is shared across customers. Real flow
-        has customer-specific and time-varying informativeness; the trust filter is a first step, and an online
-        per-customer estimate is a natural extension.
-  \item \textbf{Simple competitors.} The baselines do not learn. Competing against copies of the strategy, or
-        against dealers that also read flow, would measure how much of the edge survives competition.
-  \item \textbf{Execution schedule.} Orders are sized one update at a time. An explicit impact-aware schedule
-        across updates, of the kind Figure~\ref{fig:impact} motivates, could cut impact cost further.
-  \item \textbf{Parameter choice.} Strategy settings were fixed before the test sessions and not tuned on them;
-        a systematic search with a separate validation split would show how much is left on the table.
-\end{itemize}
+\section{Limitations}
 
-% ------------------------------------------------------------------ 9
+Customer accuracy in the simulator is stationary and the horizon is the same for all customers, which real flow is not;
+an online, per-customer estimate would be the natural next step. The baseline dealers do not learn, so the results
+measure the edge against unsophisticated competition, not against other dealers that also read flow. Orders are sized
+one update at a time, and an explicit schedule across updates, along the lines of Figure~\ref{fig:impact}, could reduce
+impact costs further. Finally, the strategy settings were fixed before testing and not tuned; a search on a separate
+validation split would show how much performance is left on the table.
+
 \section{Reproducibility}
 
-Everything in this report can be regenerated from the repository:
-\begin{tcolorbox}[enhanced,colback=panel,boxrule=0pt,arc=0pt,left=8pt,right=8pt,top=6pt,bottom=6pt,fontupper=\ttfamily\small]
-pip install -r requirements.txt\\
-python scripts/generate\_dataset.py --sessions 20 --intervals 200 --seed 2026\\
-python scripts/calibrate.py --train 1-6\\
-python scripts/backtest.py --test 7-20\\
-python scripts/summarize.py\\
-python report/make\_figures.py
-\end{tcolorbox}
-Seeds fix every random draw: the generator, the hidden settings, customer tolerances, tie-breaks and impact
-half-lives. The full test suite runs with \texttt{python -m pytest}.
-
-\clearpage
-\appendix
-\section{Strategy settings}
+All code, data and figures are in the repository. \texttt{scripts/generate\_dataset.py} rebuilds the 20 sessions from a
+fixed seed, \texttt{scripts/calibrate.py} fits sessions 1--6, \texttt{scripts/backtest.py} runs the test sessions (with
+\texttt{--set} for ablations), and \texttt{report/make\_figures.py} redraws every figure. Seeds fix all random draws,
+including hidden settings, customer tolerances, tie-breaks and impact half-lives.
 
 \begin{table}[H]
 \centering
 \small
-\begin{tabularx}{\textwidth}{lrX}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}lX@{}}
 \toprule
-\textbf{Setting} & \textbf{Value} & \textbf{Role} \\
+Setting & Value \\
 \midrule
-Signal shrinkage $\lambda$ & 0.8 & scale on the flow forecast \\
-Impact gain & 0.3 & share of an unexplained screen move read as dealer impact \\
-Class thresholds & 0.53 / 0.47 & accuracy above which a customer is informed / below which contrarian \\
-Quote edge, reducing fill & $-3$ / $-3$ / $-7$ bp & informed / noise / contrarian customers \\
-Quote edge, increasing fill & 0 / 0 / $-4$ bp & informed / noise / contrarian customers \\
-Per-ticket concession & \$3, cap 25 bp & price improvement per RFQ \\
-Trading margin & 5 bp start, 4 bp later & required edge after fees on exchange orders \\
-Execution buffer & 1.5 bp & limit-price slack beyond the forecast value \\
-Start batch & $1.5\times$ size, +5 bp reducing & interval-start orders \\
-Max-risk buffer & 6\% & worst case kept inside max-risk by this margin \\
+Forecast shrinkage & 0.8 \\
+Impact gain & 0.3 \\
+Class thresholds & informed $>0.53$, contrarian $<0.47$ \\
+Edge, reducing fill & $-3$ / $-3$ / $-7$\,bp (informed / noise / contrarian) \\
+Edge, increasing fill & 0 / 0 / $-4$\,bp \\
+Ticket concession & \$3, capped at 25\,bp \\
+Trading margin & 5\,bp at interval start, 4\,bp later \\
+Execution buffer & 1.5\,bp \\
+Interval-start batch & 1.5$\times$ size, +5\,bp for reducing trades \\
+Max-risk buffer & 6\% \\
 \bottomrule
 \end{tabularx}
-\caption{Default settings (\texttt{flowmm/strategy/params.py}).}
+\caption{Strategy settings used throughout.}
 \label{tab:params}
 \end{table}
 

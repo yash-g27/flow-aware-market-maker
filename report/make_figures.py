@@ -13,6 +13,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib import font_manager
+
+for _font in Path("/usr/share/texmf/fonts/opentype/public/tex-gyre").glob("texgyretermes-*.otf"):
+    font_manager.fontManager.addfont(str(_font))
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -31,11 +35,11 @@ DATA = ROOT / "data"
 RESULTS = ROOT / "results"
 SHOWCASE = 7
 
-BLUE, ORANGE, AQUA, GRAY = "#257de0", "#f47230", "#00b894", "#9a9a9a"
-INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
+BLUE, ORANGE, AQUA, GRAY = "#000000", "#8c8c8c", "#4d4d4d", "#bdbdbd"
+INK, INK2, GRID = "#000000", "#444444", "#e8e8e8"
 
 plt.rcParams.update({
-    "font.family": "serif", "font.serif": ["DejaVu Serif"], "font.size": 9,
+    "font.family": "serif", "font.serif": ["TeX Gyre Termes", "Times New Roman", "DejaVu Serif"], "mathtext.fontset": "stix", "font.size": 8,
     "axes.edgecolor": INK2, "axes.labelcolor": INK, "axes.linewidth": 0.6,
     "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "axes.grid.axis": "y",
     "grid.color": GRID, "grid.linewidth": 0.6, "xtick.color": INK2, "ytick.color": INK2,
@@ -75,15 +79,15 @@ def load_results(label):
 def price_paths(universe, session):
     ids = universe.ids
     t = np.arange(len(session.prices)) / TICKS_PER_INTERVAL
-    fig, ax = plt.subplots(figsize=(6.3, 2.5))
+    fig, ax = plt.subplots(figsize=(7.0, 2.2))
     event = max(session.events, key=lambda e: abs(e["pct"])) if session.events else None
     shown = [event["product_id"]] if event else []
     shown += [p for p in universe.base_ids if p not in shown][:2]
     formula = next(p for p in universe.formula_ids if any(a in shown for a, _ in universe.formulas[p]))
     labels = []
-    for p, color in zip(shown + [formula], (BLUE, AQUA, GRAY, ORANGE)):
+    for p, color, ls in zip(shown + [formula], (BLUE, AQUA, GRAY, ORANGE), ("-", "-", "-", (0, (4, 1.5)))):
         series = 100 * session.prices[:, ids.index(p)] / session.prices[0, ids.index(p)]
-        ax.plot(t, series, color=color, lw=1.2)
+        ax.plot(t, series, color=color, lw=1.0, ls=ls)
         kind = "formula" if p in universe.formulas else "independent"
         labels.append((t[-1], series[-1], f"{p} ({kind})"))
     end_labels(ax, labels, min_gap=3.2)
@@ -102,7 +106,7 @@ def customer_accuracy(cal):
     customers = list(cal.accuracy)
     acc = [cal.accuracy[c] for c in customers]
     colors = [BLUE if a > 0.53 else ORANGE if a < 0.47 else GRAY for a in acc]
-    fig, ax = plt.subplots(figsize=(3.1, 2.6))
+    fig, ax = plt.subplots(figsize=(3.35, 2.3))
     ax.barh(customers, [a - 0.5 for a in acc], left=0.5, color=colors, height=0.6)
     ax.axvline(0.5, color=INK2, lw=0.8)
     ax.set_xlim(0.42, 0.58)
@@ -110,8 +114,8 @@ def customer_accuracy(cal):
     ax.grid(axis="y", visible=False)
     ax.grid(axis="x", visible=True)
     ax.set_xlabel("estimated accuracy")
-    ax.text(0.505, -1.0, "informed", color=BLUE, fontsize=7.5, va="center")
-    ax.text(0.495, -1.0, "contrarian", color=ORANGE, fontsize=7.5, va="center", ha="right")
+    ax.text(0.505, -1.0, "informed", color=INK, fontsize=7.5, va="center")
+    ax.text(0.495, -1.0, "contrarian", color=INK, fontsize=7.5, va="center", ha="right")
     ax.tick_params(axis="y", labelsize=7)
     save(fig, "customer_accuracy")
 
@@ -131,7 +135,7 @@ def horizon_information(universe, sessions):
                 total[c][0] += a
                 total[c][1] += n
         gains.append(calib._information(total))
-    fig, ax = plt.subplots(figsize=(3.1, 2.6))
+    fig, ax = plt.subplots(figsize=(3.35, 2.15))
     ax.plot(horizons, gains, color=BLUE, lw=1.6, marker="o", ms=4)
     best = horizons[int(np.argmax(gains))]
     ax.annotate(f"peak at {best} intervals", (best, max(gains)), xytext=(8, -14), textcoords="offset points",
@@ -166,9 +170,9 @@ def impact_profile(universe):
 
     one, c1 = path({0: 40})
     sliced, c2 = path({0: 10, 10: 10, 20: 10, 30: 10})
-    fig, ax = plt.subplots(figsize=(3.1, 2.6))
+    fig, ax = plt.subplots(figsize=(3.35, 2.15))
     ax.plot(t, one, color=BLUE, lw=1.4, label=f"40 lots at once (cost {c1:.2f})")
-    ax.plot(t, sliced, color=ORANGE, lw=1.4, label=f"4 x 10 lots, 5 s apart (cost {c2:.2f})")
+    ax.plot(t, sliced, color=ORANGE, lw=1.4, ls=(0, (4, 1.5)), label=f"4 x 10 lots, 5 s apart (cost {c2:.2f})")
     ax.axhline(price, color=INK2, lw=0.6, ls=(0, (3, 3)))
     ax.set_xlabel("seconds")
     ax.set_ylabel("screen price")
@@ -208,14 +212,14 @@ def run_showcase(universe, cal, session):
 
 
 def equity_curve(rec):
-    fig, ax = plt.subplots(figsize=(6.3, 2.5))
+    fig, ax = plt.subplots(figsize=(3.35, 2.15))
     labels = []
-    for name, color, label in (("flow", BLUE, "flow-aware dealer"), ("baseline_3bp", ORANGE, "baseline 3 bp"),
-                               ("baseline_6bp", GRAY, "baseline 6 bp")):
+    for name, color, label, ls in (("flow", BLUE, "flow-aware dealer", "-"), ("baseline_3bp", ORANGE, "baseline 3 bp", (0, (4, 1.5))),
+                                   ("baseline_6bp", GRAY, "baseline 6 bp", ":")):
         y = np.array(rec.equity[name]) / 1e3
-        ax.plot(np.arange(1, len(y) + 1), y, color=color, lw=1.4)
-        labels.append((len(y), y[-1], label))
-    end_labels(ax, labels, min_gap=22)
+        ax.plot(np.arange(1, len(y) + 1), y, color=color, lw=1.1, ls=ls)
+        ax.plot([], [], color=color, lw=1.3, ls=ls, label=label)
+    ax.legend(fontsize=7, loc="upper left")
     ax.axhline(0, color=INK2, lw=0.6)
     ax.set_xlabel("interval")
     ax.set_ylabel("PnL marked to fair value (thousands)")
@@ -242,7 +246,7 @@ def forecast_calibration(universe, session, rec):
         mids.append(x[m].mean())
         means.append(y[m].mean())
         errs.append(y[m].std() / np.sqrt(m.sum()))
-    fig, ax = plt.subplots(figsize=(3.1, 2.6))
+    fig, ax = plt.subplots(figsize=(3.35, 2.15))
     lim = max(abs(m) for m in mids) * 1.35
     ax.plot([-lim, lim], [-lim, lim], color=INK2, lw=0.6, ls=(0, (3, 3)))
     ax.errorbar(mids, means, yerr=errs, fmt="o", color=BLUE, ms=4, lw=1, capsize=0)
@@ -261,14 +265,14 @@ def session_pnl():
     flow = [float(r["pnl"]) / 1e3 for r in rows["flow"]]
     base = [float(r["pnl"]) / 1e3 for r in rows["baseline_3bp"]]
     x = np.arange(len(sessions))
-    fig, ax = plt.subplots(figsize=(6.3, 2.4))
+    fig, ax = plt.subplots(figsize=(3.35, 2.15))
     ax.bar(x - 0.2, flow, 0.38, color=BLUE, label="flow-aware dealer")
-    ax.bar(x + 0.2, base, 0.38, color=ORANGE, label="baseline 3 bp")
+    ax.bar(x + 0.2, base, 0.38, color="white", edgecolor=INK2, hatch="////", lw=0.6, label="baseline 3 bp")
     ax.axhline(0, color=INK2, lw=0.6)
-    ax.set_xticks(x, [str(s) for s in sessions])
+    ax.set_xticks(x, [str(s) for s in sessions], fontsize=7)
     ax.set_xlabel("held-out session")
     ax.set_ylabel("PnL (thousands)")
-    ax.legend(fontsize=7.5, loc="upper left", ncol=2)
+    ax.legend(fontsize=7, loc="upper left", ncol=2, bbox_to_anchor=(0, 1.13))
     save(fig, "session_pnl")
 
 
@@ -285,9 +289,9 @@ def ablations():
         fills = statistics.mean(float(r["customer_trades"]) for r in rows)
         stats.append((name, statistics.mean(pnl), statistics.stdev(pnl) / np.sqrt(len(pnl)), fills, label))
 
-    fig, ax = plt.subplots(figsize=(3.1, 2.6))
+    fig, ax = plt.subplots(figsize=(3.35, 2.15))
     names = [s[0] for s in stats]
-    colors = [BLUE if s[4] == "full" else (ORANGE if s[1] < 0 else GRAY) for s in stats]
+    colors = [BLUE if s[4] == "full" else GRAY for s in stats]
     ax.barh(names, [s[1] for s in stats], xerr=[s[2] for s in stats], color=colors, height=0.6,
             error_kw={"lw": 0.8, "ecolor": INK2})
     ax.axvline(0, color=INK2, lw=0.6)
@@ -298,7 +302,7 @@ def ablations():
     ax.tick_params(axis="y", labelsize=7.5)
     save(fig, "ablation_pnl")
 
-    fig, ax = plt.subplots(figsize=(3.1, 2.6))
+    fig, ax = plt.subplots(figsize=(3.35, 2.15))
     ax.barh(names, [s[3] / 1e3 for s in stats], color=[BLUE if s[4] == "full" else GRAY for s in stats], height=0.6)
     ax.invert_yaxis()
     ax.grid(axis="y", visible=False)
